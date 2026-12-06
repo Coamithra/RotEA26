@@ -1580,32 +1580,10 @@ namespace EvilAliensWeb.Compat
 
 
 		// ?aiconelead=<ms>     cone length per unit speed, as a time horizon;
-		// ?aiconemaxlen=<px>   the ceiling on that length;
-		// ?aiconewidth=<px>    how far outside the swept corridor it still pushes;
-		// ?aiconetaper=<f>     1 = a true triangle, 0 = a parallel capsule;
-		// ?aiconefallalong=<p> the ALONG-axis plateau exponent (1 - t^p);
-		// ?aiconefallacross=<p> the ACROSS-axis spike exponent ((1-t)^p);
-		// ?aiconescale=<f>     peak magnitude as a multiple of maxSteerStrength.
+		// ?aiconemaxlen=<px>   the ceiling on that length.
 		public static float? AiConeLeadMs { get; private set; }
 
 		public static float? AiConeMaxLenPx { get; private set; }
-
-		public static float? AiConeWidthPx { get; private set; }
-
-		// ?aiconespread=<f>    scale the across-axis reach with the mover's own half-extent instead
-		//                      of using the flat width (0 = off, the shipped default), and
-		// ?aiconewidthmin=<px> the floor that scaling clamps to.
-		public static float? AiConeSpread { get; private set; }
-
-		public static float? AiConeWidthMinPx { get; private set; }
-
-		public static float? AiConeTaper { get; private set; }
-
-		public static float? AiConeFallAlong { get; private set; }
-
-		public static float? AiConeFallAcross { get; private set; }
-
-		public static float? AiConeScale { get; private set; }
 
 		// ?aiwedgestrength=<f> the wedge's peak magnitude, and
 		// ?aiwedgefall=<p>     its own along-axis plateau exponent -- separate from the cone's

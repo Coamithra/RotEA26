@@ -6,7 +6,7 @@ its cap), scores every run with AiBench's machine-readable row, and prints a
 table per rig with the arms side by side.
 
     python tools/sim/ai_sweep.py --rig spacedodge \
-        --arm "shipped=" --arm "og=aifieldpx=150&aifieldsize=0"
+        --arm "shipped=" --arm "og2008=aiscanrows=1&aicrosspenalty=0"
 
 QUOTE EVERY ARM. An unquoted `&` backgrounds the command at that point in any POSIX shell, so
 the arm silently loses its second override and the sweep measures a half-applied configuration
@@ -211,7 +211,7 @@ def main():
     ap.add_argument("--rig", action="append", default=[],
                     help="a preset name, or name:flags:seconds")
     ap.add_argument("--arm", action="append", default=[],
-                    help="label=query -- e.g. og=aifieldpx=150&aifieldsize=0; `shipped=` is baked")
+                    help="label=query -- e.g. og2008=aiscanrows=1&aicrosspenalty=0; `shipped=` is baked")
     ap.add_argument("--seeds", default="1-8")
     ap.add_argument("--captures", type=int, default=2,
                     help="captures per seed per arm (2 = the protocol; 1 proves nothing)")

@@ -517,8 +517,7 @@ namespace EvilAliensWeb.Compat.Net
                     + " booms", extraLen >= 1 && (extraBuf[0] & 4) != 0);
 
                 // 2i. The three KillableAlien bosses. They reach NoteDeathBegan like the
-                // BattleSkull in 2d, so this is coverage rather than a new mechanism -- but the
-                // net CLAUDE.md said in as many words that nobody had watched them, and a
+                // BattleSkull in 2d, so this is coverage rather than a new mechanism -- but a
                 // KilledBy that stopped deferring would be silent everywhere else.
                 // BrainBoss LAST: its KilledBy purges seven types out of the live bin and stops
                 // the music, so anything this section still needs must already be done with.
@@ -1123,8 +1122,8 @@ namespace EvilAliensWeb.Compat.Net
         // component's real Update forward on a fixed 60 Hz dt (the isolation-sim pattern), which
         // is the only way to observe a 3-to-20-second choreography without a frame.
         //
-        // The three were "covered by construction" (the mechanism is type-agnostic) and the net
-        // CLAUDE.md's known-limits bullet said outright that nobody had watched them. They are:
+        // The mechanism is type-agnostic by construction, which covers them only on paper; this
+        // section watches each death run. They are:
         //   BrainBoss  -- KilledBy -> BossState.asplode, a 20 s bombardment then a 300 ms fade
         //   FakeBoss   -- KilledBy -> FakeBossState.asplode, 4 s then a 75-burst finale
         //   JunkBoss   -- KilledBy -> JunkBossState.asplode, exactly 25 explosions (~3.1 s)

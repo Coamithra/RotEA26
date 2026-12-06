@@ -815,7 +815,7 @@ internal static class Program
     //      flag must keep the earlier valid value;
     //   3. a NEGATIVE value -- parseable but refused by the range guard, i.e. the second way into
     //      the else, which a TryParse-only test would miss.
-    // Then the two per-tier knobs' wording, which cannot be a number (see below).
+    // Then ?aiaim's wording, which names the fixed skill rather than a number (see below).
     private static int ProbeAiFlagRejection(Assembly asm)
     {
         Type flags = asm.GetType("EvilAliensWeb.Compat.DebugFlags", true);
@@ -863,7 +863,7 @@ internal static class Program
             new { Flag = "aiseekpowerup",  Prop = "AiSeekPowerupWeight",  Good = "2.5", Want = (object)2.5f,  Baked = "0.8"  },
             new { Flag = "aiseekapproach", Prop = "AiSeekApproachWeight", Good = "2.6", Want = (object)2.6f,  Baked = "1.1"  },
             new { Flag = "aipowerupreach", Prop = "AiPowerupReachPx",      Good = "444", Want = (object)444f,  Baked = "150"  },
-            // The directional repellent shapes (card e425781b). The three on/off members of the
+            // The directional repellent shapes (card e425781b). The two on/off members of the
             // family -- ?aicone= ?aiwedge= -- are deliberately absent, following
             // ?aievade=: the IsOn/IsExplicitlyOff spelling has its own convention and this table's
             // "names the value in force" leg does not describe it.
@@ -891,9 +891,9 @@ internal static class Program
             new { Flag = "ailazerdodge",   Prop = "AiLazerDodgeStrength",  Good = "29",  Want = (object)29f,   Baked = ""     },
         };
         // Baked "" = no default-absence check available for that row: aiscanrows/aicrosspenalty
-        // bake 4, aifieldfall bakes 3 and aiff sits at 0, all single digits that occur inside the
+        // and aifieldpow bake 4, aiwedgefall 2 and aiff sits at 0, all single digits that occur inside the
         // "(expected ...)" clause or the value being quoted back, so the check would fire on text
-        // that is not the default at all. aiaim/aifieldpx have no single baked number (per tier).
+        // that is not the default at all. aiaim is checked separately below.
 
         // Bind every property up front and fail LOUDLY, the way the other case sets do -- a
         // renamed override would otherwise surface as a puzzling value mismatch inside one leg.
@@ -959,7 +959,6 @@ internal static class Program
 
         // ?aiaim resolves through the fixed skill row at PLAY time, so with no override standing
         // there is no number to name -- the message must say which mechanism is in force instead.
-        // (?aifieldpx died with the size-scaled range, lap 7 -- the field is the flat 150.)
         set("AiAimSpreadRad", null);
         string outAim = run("?aiaim=xx");
         Check("the aim knob names the SKILL ROW when no override stands",
@@ -983,25 +982,6 @@ internal static class Program
         return 0;
     }
 
-    // Card 4e401005 -- the SWEEP: every other value-carrying flag in DebugFlags.cs, after cards
-    // 6eb8dc9e (?flyspider*) and 48b7c6b1 (the 14 ?ai* knobs) established the convention. Same
-    // failure mode as those two, over ~80 more flags: `?wallsidetile=4x` ran the baked tiling
-    // while the run carried the label of the variant under test.
-    //
-    // WHY THIS SET IS SHAPED DIFFERENTLY FROM ProbeAiFlagRejection. That one knows each knob's
-    // baked default (PlayerShip exposes them as public consts) and asserts the message names the
-    // in-force value rather than that default. Here the defaults live in a dozen different game
-    // classes -- Wall, HoloSim, WebcamLevel.Tunings[], Spider, ... -- and are not reachable from
-    // Parse at all, which is exactly why these call sites say "the shipped default" instead of a
-    // number they would have to guess. So the in-force claim is proven WITHOUT restating any
-    // constant, by READING BACK what the flag actually set and requiring the message to name that:
-    //   leg 0  no override standing  -> the message says "the shipped default"   (nullable only)
-    //   leg 1  a valid value         -> it lands, and NO rejection is reported    (the control)
-    //   leg 2  an unparseable value  -> unchanged, reported, names the READ-BACK value from leg 1
-    //                                   and no longer says "the shipped default"
-    //   leg 3  a negative value      -> the same, for the flags whose guard refuses one
-    // Reading back also sidesteps every inline clamp (?holofilter caps at 2, ?aifriends at 3, ...)
-    // without this file having to know a single one of them.
     // The AI steering field's COMPOSITION rules (cards ada9e839 / 31ceb6ff / f4d1721f; floors
     // and arrival restructured by owner ruling, iterative rep 1).
     //
@@ -1200,10 +1180,8 @@ internal static class Program
             falloff = Const("DefaultThreatFieldFalloff");
             bulletPerMs = Const("BulletRangePerMs");
             stoppingPx = Const("ShipMaxSpeed") * Const("ShipMaxSpeed") / (2f * Const("ShipDeceleration"));
-            // The field radius, read out of the real skill rather than restated. The per-tier
-            // ladder is retired (owner ruling, iterative rep 1) -- every tier flies FixedSkill --
-            // so the sweep below runs over the one shipped radius; if a measured ladder ever
-            // returns, read it back out here so the tiers are swept automatically again.
+            // The field radius, read out of the real skill rather than restated. Every tier flies
+            // FixedSkill, so the sweep below runs over that one radius.
             FieldInfo skillF = ship.GetField("FixedSkill", anyStatic);
             object skill = skillF.GetValue(null);
             FieldInfo fieldPxF = skill.GetType()
@@ -1977,6 +1955,25 @@ internal static class Program
         return 0;
     }
 
+    // Card 4e401005 -- the SWEEP: every other value-carrying flag in DebugFlags.cs, after cards
+    // 6eb8dc9e (?flyspider*) and 48b7c6b1 (the 14 ?ai* knobs) established the convention. Same
+    // failure mode as those two, over ~80 more flags: `?wallsidetile=4x` ran the baked tiling
+    // while the run carried the label of the variant under test.
+    //
+    // WHY THIS SET IS SHAPED DIFFERENTLY FROM ProbeAiFlagRejection. That one knows each knob's
+    // baked default (PlayerShip exposes them as public consts) and asserts the message names the
+    // in-force value rather than that default. Here the defaults live in a dozen different game
+    // classes -- Wall, HoloSim, WebcamLevel.Tunings[], Spider, ... -- and are not reachable from
+    // Parse at all, which is exactly why these call sites say "the shipped default" instead of a
+    // number they would have to guess. So the in-force claim is proven WITHOUT restating any
+    // constant, by READING BACK what the flag actually set and requiring the message to name that:
+    //   leg 0  no override standing  -> the message says "the shipped default"   (nullable only)
+    //   leg 1  a valid value         -> it lands, and NO rejection is reported    (the control)
+    //   leg 2  an unparseable value  -> unchanged, reported, names the READ-BACK value from leg 1
+    //                                   and no longer says "the shipped default"
+    //   leg 3  a negative value      -> the same, for the flags whose guard refuses one
+    // Reading back also sidesteps every inline clamp (?holofilter caps at 2, ?aifriends at 3, ...)
+    // without this file having to know a single one of them.
     private static int ProbeFlagRejectionSweep(Assembly asm)
     {
         Type flags = asm.GetType("EvilAliensWeb.Compat.DebugFlags", true);
@@ -3308,15 +3305,6 @@ internal static class Program
         return 0;
     }
 
-    // Card df8f1ef7 -- which LEVELS may be advertised in the public game browser. The decision
-    // this covers is NetListing.IsNetEligibleLevel, the pure half of ComputeEligible (the rest
-    // reaches ServiceHelper and a live GameScene, which this tool cannot construct).
-    //
-    // It is verified here rather than by eye because the failure is silent and remote: a level
-    // that should not be listable simply appears in a stranger's browser, on a screen nobody
-    // running the game is looking at. The sweep is EXHAUSTIVE over the Levels enum, so a level
-    // ADDED later is judged too -- it will show up as eligible, and whoever added it has to say
-    // whether that is right.
     // Card 0d6ffe70 -- which rows the host pause menu's "Online Play" submenu offers. The whole
     // card is a predicate over five booleans that are each expensive to reach in a live game (a
     // real peer, a real signaling listing, a level, a pause) and free to state as data, so the
@@ -3575,6 +3563,15 @@ internal static class Program
         return 0;
     }
 
+    // Card df8f1ef7 -- which LEVELS may be advertised in the public game browser. The decision
+    // this covers is NetListing.IsNetEligibleLevel, the pure half of ComputeEligible (the rest
+    // reaches ServiceHelper and a live GameScene, which this tool cannot construct).
+    //
+    // It is verified here rather than by eye because the failure is silent and remote: a level
+    // that should not be listable simply appears in a stranger's browser, on a screen nobody
+    // running the game is looking at. The sweep is EXHAUSTIVE over the Levels enum, so a level
+    // ADDED later is judged too -- it will show up as eligible, and whoever added it has to say
+    // whether that is right.
     private static int ProbeListingLevels(Assembly asm)
     {
         Type listing = asm.GetType("EvilAliensWeb.Compat.Net.NetListing", true);
@@ -3672,25 +3669,6 @@ internal static class Program
         return 0;
     }
 
-    // Card d937c721 -- ?seed=<n>, the flag that makes the gameplay RNG reproducible.
-    //
-    // WHY HERE AND NOT IN A RIG. The claim is "two runs of the same boot draw the same numbers",
-    // which is a property of a SEQUENCE, not of a picture: an eahl A/B can only show that two
-    // frames happen to match, and the card's own measurements are the reason that is not
-    // evidence (?level=Level3&wallsonly matched on 5 of 6 unseeded runs). Here the real
-    // RandomHelper is driven directly, so the sequence is the observable.
-    //
-    // Every leg draws through the REAL DebugFlags.Parse, and each pair of legs is built so the
-    // implementation cannot be its own expectation:
-    //   * reproducibility is asserted against a SECOND run, never against a captured constant;
-    //   * a different seed must DIVERGE, or a Reseed that ignored its argument would pass;
-    //   * a Parse with no ?seed= must leave the stream CONTINUING mid-sequence -- compared
-    //     against an unbroken draw of the same length, which is what makes it insensitive to
-    //     whatever seed a previous leg left in force (statics persist across Parse calls in one
-    //     process exactly as a repeated flag does in one query);
-    //   * the rejection legs assert the message AND that the stream was untouched, because
-    //     "reported" and "ignored" are separate promises and a run can keep one while breaking
-    //     the other.
     // Card 37f3a663 -- "should a dying ship raise a respawn summon at all?".
     //
     // The bug it defends against is invisible and one frame long: before this card every death
@@ -3748,6 +3726,25 @@ internal static class Program
         return 0;
     }
 
+    // Card d937c721 -- ?seed=<n>, the flag that makes the gameplay RNG reproducible.
+    //
+    // WHY HERE AND NOT IN A RIG. The claim is "two runs of the same boot draw the same numbers",
+    // which is a property of a SEQUENCE, not of a picture: an eahl A/B can only show that two
+    // frames happen to match, and the card's own measurements are the reason that is not
+    // evidence (?level=Level3&wallsonly matched on 5 of 6 unseeded runs). Here the real
+    // RandomHelper is driven directly, so the sequence is the observable.
+    //
+    // Every leg draws through the REAL DebugFlags.Parse, and each pair of legs is built so the
+    // implementation cannot be its own expectation:
+    //   * reproducibility is asserted against a SECOND run, never against a captured constant;
+    //   * a different seed must DIVERGE, or a Reseed that ignored its argument would pass;
+    //   * a Parse with no ?seed= must leave the stream CONTINUING mid-sequence -- compared
+    //     against an unbroken draw of the same length, which is what makes it insensitive to
+    //     whatever seed a previous leg left in force (statics persist across Parse calls in one
+    //     process exactly as a repeated flag does in one query);
+    //   * the rejection legs assert the message AND that the stream was untouched, because
+    //     "reported" and "ignored" are separate promises and a run can keep one while breaking
+    //     the other.
     private static int ProbeSeedFlag(Assembly asm)
     {
         Type flags = asm.GetType("EvilAliensWeb.Compat.DebugFlags", true);

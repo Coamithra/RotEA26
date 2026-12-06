@@ -196,11 +196,9 @@ public class PlayerShip : AlienDrawableGameComponent
 	// target, so it outranks the trash the boss itself keeps spawning.
 	public const float DefaultPriorityTargetBias = 0.45f;
 
-	// Random error added to every shot's aim angle (JunkBoss excepted -- it gets exact aim). Was a
-	// bare local in DoAIFire; promoted to a named const + ?aiaim (card c10e3e7f).
-	// NOT the value every tier uses -- this is the VERY_HARD row of AiSkillByDifficulty, which is
-	// why it is not named Default* like the tier-independent knobs above. Kept as `Math.PI / 12f`
-	// rather than ToRadians(15f) so the anchor row is bit-for-bit what card f4d1721f measured.
+	// Random error added to every shot's aim angle (JunkBoss excepted -- it gets exact aim); the
+	// aim half of FixedSkill, flown at every difficulty, and ?aiaim overrides it. Written as
+	// `Math.PI / 12f`, the 2008 value, because ToRadians(15f) is not guaranteed to be the same float.
 	public const float VeryHardAimSpreadRad = (float)Math.PI / 12f;
 
 	private static float SteerSmoothMs => EvilAliensWeb.Compat.DebugFlags.AiSteerSmoothMs ?? DefaultSteerSmoothMs;
@@ -217,7 +215,7 @@ public class PlayerShip : AlienDrawableGameComponent
 
 	private static float PriorityTargetBias => EvilAliensWeb.Compat.DebugFlags.AiPriorityBias ?? DefaultPriorityTargetBias;
 
-	// DIFFICULTY-SCALED (with ThreatFieldBasePx below); see AiSkillByDifficulty.
+	// FixedSkill's aim at every difficulty; ?aiaim overrides it.
 	private static float AimSpread => EvilAliensWeb.Compat.DebugFlags.AiAimSpreadRad ?? Skill.AimRad;
 
 	// Bullet travel per ms of its lifetime -- i.e. `bulletlifetime * this` is how far a shot
@@ -303,7 +301,7 @@ public class PlayerShip : AlienDrawableGameComponent
 	private const float BossApproachMaxWeight = 3.5f;
 
 	// How far down the screen the "UFOs spawn here" danger band reaches, and how hard it pushes.
-	// Strong enough to stand up to a lane escape, so the ship settles below the spawn line
+	// Strong enough to stand up to the lane wedge (18), so the ship settles below the spawn line
 	// instead of being held against it.
 	//
 	// A PORT ADDITION with no DEDICATED counterpart in 2008: the original's only top-edge term is
@@ -483,56 +481,20 @@ public class PlayerShip : AlienDrawableGameComponent
 	// Fraction of a wall tile across which co-op AI ships fan out inside their shared gap.
 	private const float GapSeatSpreadFraction = 0.5f;
 
-	// Clearance the AI wants beyond ANY threat's hull, before the size term below.
-	// NOT the value every tier uses -- this is the VERY_HARD row of AiSkillByDifficulty, hence
-	// the name rather than Default* like the tier-independent knobs.
-	//
-	// 150 IS THE 2008 BASE, restored (card 05a2b818). The port shipped 190, and the audit split
-	// this formula's two parameters and measured them separately: the BASE is refuted (190 costs
-	// CrazyGame -2.67 deaths paired against 150, N=60) while the SIZE SCALE below is validated.
-	// So what ships is neither era's formula -- 2008's base with the port's size term -- and it
-	// survives on MEASUREMENT, not on either doctrine: zero significant losses on any of the five
-	// rigs, and the best spider-rig victory count of every arm tried. The full table is in
-	// web/EvilAliensWeb/docs/ai-baselines.md; the arms are reachable as ?aifieldpx= x ?aifieldsize=.
+	// FixedSkill's field range: the 2008 steerRange, the clearance wanted beyond a threat's hull.
+	// See FixedSkill for who reads it.
 	public const float VeryHardThreatFieldBasePx = 150f;
 
-	// Extra clearance per pixel of the threat's own half-extent. The spider boss gets a field
-	// several times a bullet's.
-	//
-	// VALIDATED SEPARATELY FROM THE BASE (card 05a2b818), and it is the half of the formula that
-	// earns its keep: dropping it to 0 -- i.e. the 2008 flat field -- costs the spider rig +1.28
-	// deaths and 3 of its 4 victories (big-UFO kills 117 -> 187), because a flat field is nothing
-	// next to a 90px-half UFO. It is also what makes BrainBoss expensive (a ~250px hull draws a
-	// ~600px field), which is the trade the base reduction above partly pays for. Do not "simplify"
-	// it away to a flat number: that experiment is this card's og150 arm and it loses.
+	// Extra clearance per pixel of the threat's own half-extent, in the size-scaled field range
+	// (FieldPx + half-extent * this) that logic_probe's boss-approach sweep models. The game's
+	// own threat field is the flat SweptFieldRangePx, so nothing in it reads this.
 	public const float DefaultThreatFieldSizeScale = 1.8f;
 
-	// Exponent of the (1-t)^p falloff. Higher = the field bites later and harder.
+	// Exponent of the (1-t)^p falloff in logic_probe's boss-approach sweep. Like the size scale
+	// above, nothing in the game reads it: the standard repulsor curve is FieldCurve, p from
+	// ?aifieldpow.
 	public const float DefaultThreatFieldFalloff = 3f;
 
-	// PER-TYPE repellent scale for ASTEROIDS (card ada9e839). Multiplies the asteroid's own
-	// repulsion -- radial field and closest-approach evade alike -- and nothing else's.
-	//
-	// WHY A TYPE-SPECIFIC KNOB AND NOT A GLOBAL ONE. Measured on SpaceDodge (the asteroid-belt
-	// challenge), an asteroid's radial term contributes a MEAN of 0.42 against the 0.8 seek it
-	// has to out-vote, so the bot correctly computes that a powerup across the belt is worth the
-	// trip and is then correct all the way into the rock. The belt is the one place in the game
-	// where a dense field of lethal-on-contact obstacles must out-argue an ordinary detour, and
-	// the global alternative was already measured and DECLINED: `?aifieldfall=` 3 -> 2 made
-	// CrazyGame deaths 6.19 -> 7.75 and SpiderBoss(standing) deaths 41 -> 53. Steeper mountains
-	// HERE, rather than a special case that stops the bot wanting the powerup at all -- threat
-	// awareness belongs in the repellent's shape, never in a gate on another force.
-	// The other two axes of the SAME per-type field (card ada9e839). Magnitude alone only makes
-	// the same short mountain taller, which is what ejected the ship out of the belt into the
-	// UFO traffic around it; RANGE and FALLOFF change its SHAPE. A wider, shallower asteroid
-	// field raises the mean pressure the bot feels across the belt -- which is what has to beat
-	// the 0.8 seek -- without the steep close-range shove.
-	// Range is a MULTIPLIER on ThreatFieldRange; falloff REPLACES the exponent in (1-t)^p, where
-	// lower = bites earlier and more gently.
-	// LIMIT: the shape axes reach the MAIN path only. The `altSteering` branch overwrites the
-	// falloff-shaped strength with a linear Lerp, so under it ?aiasteroidfall= does nothing while
-	// ?aiasteroidscale= still bites. Harmless today -- `altSteering` is a dead 2008 local that is
-	// never set true -- but a sweep run under a revived alt path would be measuring half a config.
 	// ---- DIRECTIONAL REPELLENT SHAPES: the velocity cone and the lane wedge (card e425781b) ----
 	//
 	// WHAT PROBLEM THIS SOLVES, because three attempts at the obvious answer failed first. A
@@ -616,9 +578,8 @@ public class PlayerShip : AlienDrawableGameComponent
 	// less than a survivable gap on, so the spider boss's three fixed lanes and its
 	// sweep-to-the-right-edge landing all resolve themselves.
 
-	// Peak wedge magnitude. Held at the value the hand-rolled spider lane escapes used, so that
-	// replacing them is a change of SHAPE and not of strength -- it still has to beat the station
-	// pull, a powerup detour and the edge pushes combined, because the whole band is simply death.
+	// Peak wedge magnitude. It has to beat the station pull, a powerup detour and the edge pushes
+	// combined, because the whole band is simply death.
 	public const float DefaultLaneWedgeStrength = 18f;
 
 	// The wedge's own along-axis exponent. Same plateau family as the cone's; separate because the
@@ -643,68 +604,12 @@ public class PlayerShip : AlienDrawableGameComponent
 
 	private static float LaneWedgeFallAlong => EvilAliensWeb.Compat.DebugFlags.AiLaneWedgeFallAlong ?? DefaultLaneWedgeFallAlong;
 
-	// ---- per-difficulty AI skill (card c10e3e7f) -------------------------------------------
-	// One bot drives the attract demos, the Mechanical Friends cheat and ?aiplayer, and until
-	// this card it had ONE set of constants -- it played identically on Easy and Inzane.
-	//
-	// ABSOLUTE final values per tier (the WebcamLevel.Tunings[] idiom): no DifficultyModifier
-	// divisor and no within-run ramp, so a bench run is reproducible. The Very_Hard row holds the
-	// VeryHard* consts above, which keeps the configuration card f4d1721f actually measured
-	// exactly where it was measured.
-	//
-	// The spread is deliberately SUBTLE, and that is a design constraint rather than caution:
-	// a Mechanical Friend that visibly cannot play defeats the point of having one. "Worse"
-	// here means aiming a little looser and giving threats a little less room -- never a bot that
-	// reads as broken. Expect the gradient to show on ?aibench and not to the eye.
-	// Consequence to be honest about: only the ENDS of the ladder differ by enough to matter
-	// (22.5deg vs 11.25deg of aim). Adjacent middle rows are ~2deg apart, far below the ~4x change
-	// it took to move a metric at all, so Medium-vs-Hard is a smooth interpolation rather than a
-	// difference anyone could measure. That is intended, not an oversight -- but do not claim the
-	// middle tiers play differently.
-	//
-	// ONLY these two scale, and that is a MEASURED result, not a judgement call. Four knobs
-	// were tried; each was isolated by holding the tier (and so the level's own difficulty
-	// scaling) fixed and moving one ?ai* override, since comparing tiers end-to-end cannot
-	// separate the pilot from the enemies:
-	//   AimRad         Level1, 15deg -> 57.3deg  : progress 50/64 -> 45/64.  KEPT
-	//   FieldPx        spiderboss, 190 -> 30px   : deaths 11 -> 14.          KEPT (weak)
-	//                  (that pair is PARK-ERA and its 190 is no longer the anchor -- it survives
-	//                   only as evidence of the knob's DIRECTION, which card 05a2b818 confirmed
-	//                   is non-monotone between 150 and 190. Do not quote the numbers.)
-	//   WallReactionMs OwnLevel, 420 -> 600ms     : victories 25 -> 0 of 30.
-	//                                               NOT TIERABLE (card 21bb6849)
-	//   ThreatLeadMs   CrazyGame, 700 -> 200ms    : victories 23 -> 14 of 30.
-	//                                               NOT TIERABLE (card 21bb6849)
-	//
-	// **The last two are NOT excluded for being inert.** They were, originally, on one run each
-	// (n=1) that happened to pick the one rig where each is inert -- card b174b00f retired that
-	// verdict and showed both have large authority. Card 21bb6849 then ran the tuning campaign
-	// that retraction called for (eahl, Very_Hard, ?invuln OFF, N=30, 300 sim-s) and still leaves
-	// them out, for a DIFFERENT reason: neither has a band that is at once WORSE, SUBTLE and
-	// MONOTONE, which is what a difficulty ladder needs.
-	//   WallReactionMs -- below the anchor is not a degradation at all (80ms matches 420ms on
-	//     survival and churns LESS), so the only degrading direction is a LONGER look-ahead,
-	//     which models nothing recognisable as a novice. That direction has a ~130ms usable band
-	//     and then a cliff: on OwnLevel 550ms already fails the level in 14 of 30 runs and 600ms
-	//     in 30 of 30.
-	//   ThreatLeadMs -- the response around the anchor is a broad shallow plateau; nothing within
-	//     +-200ms of 700 is distinguishable at N=30. The nearest measurably-worse value is 200ms,
-	//     a 3.5x change one step above total collapse (80ms wins 0 of 30) -- and at 200ms the knob
-	//     is inert on SpaceDodge, Level3 and Level1, so the row would change exactly one level.
-	// Full tables and the rigs: web/EvilAliensWeb/docs/ai.md, the per-tier skill bullet. **Don't
-	// re-add either without re-running that campaign**, and mind the instrument caution that came
-	// with it: `contacts` is floored by ClampIntoWallSpace -- the hard override runs regardless of
-	// how far ahead the bot looked -- so wall look-ahead only shows up where `turn` can carry it.
-	// Their consts and ?aireact/?aithreatlead overrides are untouched from card f4d1721f.
-	//
-	// The steering smoothing / park demand are excluded for a different reason -- jitter and
-	// idle fidget are the BUGS f4d1721f fixed, so degrading them reproduces a defect instead of
-	// modelling a novice. Nor does PriorityTargetBias scale: degrading it stops the bot
-	// prioritising the boss that HALTS the level, and a demo that never progresses is worse
-	// than one that plays badly.
-	// Field names stay SHORT and distinct from the resolver properties above (FieldPx, not
-	// ThreatFieldBasePx): `ThreatFieldBasePx => ... ?? Skill.ThreatFieldBasePx` reads as infinite
-	// recursion at a glance even though the two names live in different scopes.
+	// ---- the AI's skill -------------------------------------------------------------------
+	// One bot drives the attract demos, the Mechanical Friends cheat and ?aiplayer, and it flies
+	// the same skill at every difficulty, as 2008 did: aim spread PI/12 and field range 150. Only
+	// the enemies scale with the tier. AimRad is what DoAIFire reads (through AimSpread); FieldPx
+	// is read only by logic_probe's boss-approach sweep, since the game's threat field is the flat
+	// SweptFieldRangePx, the same 150.
 	private readonly struct AiSkill
 	{
 		internal readonly float FieldPx;
@@ -717,55 +622,23 @@ public class PlayerShip : AlienDrawableGameComponent
 			AimRad = aimRad;
 		}
 
-		// Aim given in DEGREES, which is the readable form for the ladder. The anchor row does not
-		// use this: ToRadians(15f) is not guaranteed to be the same float as Math.PI/12f, and
-		// Very_Hard has to stay bit-identical to what card f4d1721f measured.
+		// Aim given in DEGREES. Unused while every tier flies FixedSkill.
 		internal static AiSkill Deg(float fieldPx, float aimDegrees)
 		{
 			return new AiSkill(fieldPx, MathHelper.ToRadians(aimDegrees));
 		}
 	}
 
-	// Indexed by Settings.DifficultyLevel (Easy, Medium, Hard, Very_Hard, Inzane). Aim is in
-	// DEGREES so the ladder is inspectable at a glance; the anchor row alone is passed in radians.
-	// Inzane's FIELD is deliberately NOT pushed past the anchor: every measurement has bracketed
-	// this knob at or below it, so shrinking it is evidence-backed while GROWING it is pure
-	// extrapolation -- and ThreatFieldStrength's own note warns a bigger field is a trade-off, not
-	// a free win (the bot still has to close in to shoot). Card 05a2b818 sharpened that from a
-	// caution into a result: 190 was measured against 150 and LOST. Inzane earns its edge on aim
-	// only.
-	//
-	// THE FIELD COLUMN IS RESCALED, NOT RE-MEASURED (card 05a2b818). That card moved the anchor
-	// 190 -> 150, which would otherwise have collapsed the ladder outright -- the old Easy row was
-	// itself 150, so Easy would have equalled Very_Hard and the two middle rows would have come
-	// out BETTER than the anchor. Every field row is therefore multiplied by 150/190 (~0.789),
-	// which preserves each tier's spacing relative to the new anchor and nothing more. The AIM
-	// column is untouched.
-	// It is a rescale rather than a fresh sweep on purpose: the doc's own argument stands that
-	// tier-vs-tier cannot be measured end-to-end (the ENEMIES scale with the same tier, so an
-	// outcome delta between tiers is unattributable), and only the ANCHOR row has evidence behind
-	// it. So do not read the lower rows as measured values -- they are the old proportions.
-	// PER-TIER SKILL RETIRED (owner ruling, iterative rep 1). 2008 flew one fixed skill at every
-	// difficulty -- aim spread PI/12, field range 150 -- and the ladder below never had evidence
-	// beyond its anchor row (the file's own rescale note admitted the lower rows were
-	// proportions, not measurements). Every tier now flies the Very_Hard values; the table is
-	// kept commented for the day a measured ladder is wanted again.
-	//   Easy AiSkill.Deg(118f, 22.5f) / Medium .Deg(129f, 19.5f) / Hard .Deg(139f, 17f)
-	//   / Very_Hard (anchor) / Inzane .Deg(anchor, 11.25f)
 	private static readonly AiSkill FixedSkill = new AiSkill(VeryHardThreatFieldBasePx, VeryHardAimSpreadRad);
 
-	// One skill at every tier since the ladder retired (above); the ?aiaim/?aifieldpx overrides
-	// still win downstream, which is how any future ladder would be measured.
+	// The ?aiaim override still wins downstream (AimSpread).
 	private static AiSkill Skill => FixedSkill;
 
-	// For the ?aibench readout. The RESOLVED values (overrides applied), so the bench line answers
-	// "which skill row am I actually flying?" directly instead of leaving it to be inferred from
-	// noisy outcome counters -- the tier lookup is the whole mechanism of card c10e3e7f, and every
-	// end-to-end metric that could confirm it is confounded by the ENEMIES scaling with the same
-	// tier. This is the only non-confounded observation of it.
+	// For the ?aibench readout: the RESOLVED values (overrides applied), so the bench line states
+	// what the bot is actually flying rather than leaving it to be inferred from outcome counters.
 	internal static void GetAiSkillReadout(out float fieldPx, out float aimRad)
 	{
-		// The field is the flat standard 150 for everything now (owner ruling, lap 7).
+		// The flat field every threat gets, not FixedSkill.FieldPx.
 		fieldPx = SweptFieldRangePx;
 		aimRad = AimSpread;
 	}
@@ -2090,8 +1963,8 @@ public class PlayerShip : AlienDrawableGameComponent
 		float minSteerStrength = 0f;
 		float maxSteerStrength = 4f;
 		// REPELLENTS ARE SUMMED SEPARATELY FROM ATTRACTORS (card ada9e839). Everything that pushes
-		// the ship AWAY from something -- every threat field, the lazer terms, the spider boss's
-		// lane escapes, the screen edges -- accumulates here and is folded into `direction` once,
+		// the ship AWAY from something -- every threat field, the lazer terms, the swept shapes and
+		// lane wedges, the screen edges -- accumulates here and is folded into `direction` once,
 		// below, after the cancellation floor has had its say. Attractors (the seek and the
 		// powerup's own pull) go straight into `direction` and are never floored; each of them
 		// stops attracting inside its own deadzone instead.
@@ -2679,7 +2552,7 @@ public class PlayerShip : AlienDrawableGameComponent
 		// old code's 8.
 		// The top edge is not just a boundary, it is where UFOs enter -- a ship pinned against it
 		// gets exploded by something spawning on top of it. The stock edge repulsion tops out at
-		// maxSteerStrength (4), which is no contest against a lane escape (18) or the spider
+		// maxSteerStrength (4), which is no contest against the lane wedge (18) or the spider
 		// boss's own field, so fleeing upward parked the ship on the ceiling. This term is scaled
 		// to actually compete, and it ramps linearly rather than with the steep field falloff so
 		// it is already pushing well before the ship gets there.
@@ -3056,7 +2929,7 @@ public class PlayerShip : AlienDrawableGameComponent
 	//     the circle's distance is always <= the distance to it.
 	// Strength = THE standard field treatment, owner-ruled: flat 150px reach, 4 -> 0 on
 	// `FieldCurve` (max * (1-t)^2 since the lap-11 curve ruling -- steep at the body, whisper
-	// at the range edge), the same expression the screen edges, the beam and the lane escapes
+	// at the range edge), the same expression the screen edges and the beam
 	// use (deliberately NOT the radial branch's size-scaled range). The caller adds the dodge twist. Direction is the winner's, so it flips
 	// at the union's internal watershed -- inherent to any nearest-feature field, a few degrees,
 	// invisible under the twist. Pure -- primitives in, shape out -- so logic_probe drives it
@@ -3249,7 +3122,7 @@ public class PlayerShip : AlienDrawableGameComponent
 	// gradient was upside down for a force field: 75% strength still pushing at half range,
 	// and the push barely GROWING as the ship closed on the hull -- all the urgency ramp sat
 	// at the far edge of the berth. One expression so every standard-treatment consumer
-	// (screen edges, beam line + boost band, lane escapes, the swept shape's two candidates,
+	// (screen edges, beam line, the swept shape's two candidates,
 	// the radial branch, the wedge skirt, and the boss-approach anchor via
 	// ThreatFieldStrength's falloff-2 branch) bends together. Attractors (the powerup's near
 	// pull) deliberately keep their own curve -- this ruling is about repulsors.
@@ -3314,8 +3187,8 @@ public class PlayerShip : AlienDrawableGameComponent
 		// Clamped before the curve, not inside it: the classic family is max*(1-t^2), which goes
 		// NEGATIVE past t=1, and an anchor beyond the field's radius is the ordinary Range-powerup
 		// case rather than an error.
-		// ONE guarded divisor for all three ratios below: ?aifieldpx=0 really can make the field
-		// radius zero, and the slope probe divides by it too.
+		// ONE guarded divisor for all three ratios below: a caller (logic_probe's sweep) can pass a
+		// zero field radius, and the slope probe divides by it too.
 		float safeRange = (fieldRange > 0f) ? fieldRange : 1f;
 		float t = MathHelper.Clamp(anchor / safeRange, 0f, 1f);
 		float w = ThreatFieldStrength(t, maxSteerStrength, falloff, classic) * typeScale;

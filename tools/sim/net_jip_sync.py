@@ -14,8 +14,10 @@ attached); 2 = the rig could not run (no eahl, bad arguments).
 
 WHY TWO PROCESSES. One process holds one `Game.Components` -- `ComponentBin`'s only ctor
 binds it, `Oracle`/`CollisionHandler` bind the same collection, `ServiceHelper` is a
-process-global registry -- so two independent worlds in one process is unreachable (net
-CLAUDE.md). Everything already automated about join-in-progress therefore covers ONE leg
+process-global registry -- so two independent worlds in one process is unreachable
+(web/EvilAliensWeb/Compat/Net/docs/transport.md; this suite is described in
+web/EvilAliensWeb/Compat/Net/docs/jip-suite.md). Everything already automated about
+join-in-progress therefore covers ONE leg
 each against a scripted peer; the claim nothing could make was "the joiner ends up with the
 host's world", which is a diff and needs both worlds to exist.
 

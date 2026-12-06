@@ -18,12 +18,12 @@ Docs, code comments, probes and plans cite these sections by name, often as "net
 | Signaling, menu lobby & handshake | [session.md](session.md) |
 | N-PEER SESSION | [session.md](session.md) |
 | LOBBY & CAPACITY -- the 3-4 player UX | [session.md](session.md) |
-| N=4 HARDENING | [session.md](session.md) |
+| N=4 HARDENING (cited as "STAGE 11.11 HARDENING") | [session.md](session.md) |
 | Host kick / block | [session.md](session.md) |
 | Protocol, NetIds & the replicable set | [protocol.md](protocol.md) |
 | World authority, puppets & snapshots | [world-authority.md](world-authority.md) |
 | Level-script beats, reset & victory | [world-authority.md](world-authority.md) |
-| Pause, tether & replication follow-ups | [world-authority.md](world-authority.md) |
+| Pause, tether & replication follow-ups (cited as "Pause, tether & 11.2 replication follow-ups") | [world-authority.md](world-authority.md) |
 | Hardening & known limits | [world-authority.md](world-authority.md) |
 | Claims, score & per-slot HUD | [claims-score-hud.md](claims-score-hud.md) |
 | Roster slots, seating & the remote ship | [roster-slots.md](roster-slots.md) |

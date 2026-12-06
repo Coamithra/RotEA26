@@ -25,7 +25,7 @@ The user ruled the July-24-era tuning generation contaminated (every value chose
 | **steering low-pass** (90ms / 15ms urgent; 2008 had none) | `?aismooth=0&aismoothurgent=0` | **KEPT.** BrainBoss **+10.57 +- 0.30** -- 15.00 deaths on all 30 seeds, SEM 0.00, 900 PlasmaBall kills, coast 74%: a deterministic level-halting wedge. It helps the bullet rigs (-2.62 SpaceDodge, -3.67 CrazyGame) at `turn` 1488-2636 deg/s, i.e. **card f4d1721f's ~1050 deg/s jitter reproduces cleanly** post-park and post-phantom. |
 | **field curve FAMILY** `(1-t)^p` | `?aifieldcurve=classic` | **KEPT.** +11.37 +- 1.79 SpaceDodge, +10.20 +- 0.81 CrazyGame (0/60 victories). Re-confirms card e88e21ca / PR #289 under clean conditions. |
 | **falloff exponent p=3** | `?aifieldfall=2` | **KEPT.** +2.37 +- 0.94 CrazyGame, n.s. on the other four. |
-| **spider lane/sweep escapes** (port-added) | `?ailaneescape=0` | **KEPT.** +1.83 +- 0.64 and victories 5/60 -> 0/60. The wedge too (+1.72 spider, +3.95 SpaceDodge). e425781b's phantom-era supersession A/B holds up. |
+| **spider lane/sweep escapes** (port-added) | `?ailaneescape=0` | **KEPT.** +1.83 +- 0.64 and victories 5/60 -> 0/60. The wedge too (+1.72 spider, +3.95 SpaceDodge). The escapes have since been deleted: the boss's announced swept path feeds the cone + lane wedge instead (`ai-fields.md`). |
 
 **TWO PORT VALUES WERE REFUTED AND CHANGED.**
 
@@ -44,8 +44,6 @@ The user ruled the July-24-era tuning generation contaminated (every value chose
 - **`DefaultSeekArriveDeadzonePx` 30 -> 15.** Monotone on CrazyGame, flat on the other four -- paired against 30: **10px -3.60 +-0.86, 15px -2.87 +-0.85, 20px -1.97 +-0.96** (victories 36 -> 50 / 48 / 44 of 60). **10 -- the 2008 value -- measured BEST and was rejected anyway**, on the bound rather than the number: it sits below the ship's 11.3px stopping distance, so the ship cannot come to rest inside it and it stops being a deadzone at all. 15 is the smallest value keeping `ProbeAiFieldComposition`'s invariant intact and takes ~80% of the win.
 
 **COMBINED, vs the old baked values** (`?aifieldpx=190&aiseekdeadzone=30`, N=60): CrazyGame **-3.70 +- 1.01** deaths (7.63 -> 3.93), victories 36 -> 50 of 60, win@172s -> 106s; SpaceDodge 4.70 -> 4.03 and 58 -> 60 victories; Level 1 flat. **Shipped with two stated non-significant regressions**, in the e425781b tradition of stating rather than hiding them: spider deaths 8.37 -> 8.87 (**+0.50** +- 0.66, victories 6 -> 3 of 60) and BrainBoss 4.30 -> 5.00 (**+0.70** +- 0.40, victories 6 -> 2), both driven by the size scale the audit kept. (Positive = the NEW build is worse, as everywhere in this section.)
-
-**The difficulty ladder's field column was RESCALED, not re-measured** -- see `AiSkillByDifficulty`. Moving the anchor to 150 would otherwise have collapsed it (the old Easy row WAS 150), so every row is multiplied by 150/190. The lower rows are the old proportions and carry no evidence of their own; the doc's own argument that tier-vs-tier cannot be measured end-to-end is why.
 
 **Not suspects, struck on source inspection rather than measurement** (2008 == port, so there was nothing to audit -- verified in `src_decompiled/EvilAliens/PlayerShip.cs` `DoAIMove`/`DoAIFire`): the per-seat `dodgeAngle` (+-pi/16, +-pi/6), the four screen-edge repulsions (`steerRange` 150, strengths 0..4, `PowerCurve` exp 2, the 560px Floor bottom), the powerup's direct pull, the aim spread `Math.PI/12`, `SeekWeight` 0.8 and both 0.2 floors.
 
@@ -69,7 +67,7 @@ The audit above left two port ADDITIONS unmeasured because neither was reachable
 
 **Measured: Very Hard, 3 runs each, 1800 sim-second cap, no `?invuln`, via `eaAiBench.matrix()`. Six of nine PASS. All three failures are SURVIVAL failures -- there is no world-model, targeting or level-progression defect anywhere in the nine.**
 
-Measured just before card c10e3e7f's per-tier skill table landed, and **still current because the Very_Hard row of `AiSkillByDifficulty[]` IS the old `Default*` consts** -- these numbers describe the same bot. They do NOT carry to any other tier: below Very Hard the bot is deliberately worse AND the enemies are weaker, so a lower tier has to be re-measured, not inferred.
+The bot flies the same skill at every tier (`PlayerShip.FixedSkill`), but the enemies scale with it, so these Very Hard numbers do NOT carry to another tier: re-measure it, don't infer it.
 
 | level | r1 | r2 | r3 | |
 |---|---|---|---|---|

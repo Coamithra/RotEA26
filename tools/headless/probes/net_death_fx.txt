@@ -43,8 +43,8 @@
 #     impact locally (NetBeginDeferredDeath -> CrashImpact), and KillableAlien.HitBy files the
 #     claim at death-began on a client (NetSession.OnClientDeferredKill).
 #   * Card ad9c8f8b is the COVERAGE half and the newest: sections 8 and 9. The mechanism above is
-#     type-agnostic by construction, so the multi-phase boss deaths were "covered" and nobody had
-#     ever WATCHED one -- the net CLAUDE.md's known-limits bullet said exactly that. Section 8
+#     type-agnostic by construction, so the multi-phase boss deaths were "covered" only on paper
+#     until a test WATCHED one. Section 8
 #     releases BrainBoss / FakeBoss / JunkBoss and TICKS the released component's real Update
 #     forward on a fixed 60 Hz dt, which is the only way to observe a 3-to-20-second choreography;
 #     section 9 is the hole that found: SpiderBoss is NOT a KillableAlien (its death lives in
@@ -52,7 +52,7 @@
 #     the hp==0 fallback structurally unreachable, and the EvDeath at the far end of its 5s debris
 #     fall carried KillerNone -- the join peer saw an intact boss for five seconds and then a
 #     silent vanish. Fixed with the INetEntity.NetIsDying / NetBeginDeferredDeath seam and NO
-#     protocol change (EvDying already existed and carries only a netId; protocol stays v18).
+#     protocol change (EvDying already existed and carries only a netId).
 #
 # WHY A PROBE AND NOT A SCREENSHOT. Both symptoms are the ABSENCE of a one-to-five-second effect
 # at a moment no capture can be timed to (root CLAUDE.md: never verify motion with timed live

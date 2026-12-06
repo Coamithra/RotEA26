@@ -10,7 +10,7 @@ The isolation sims and benches under `tools/sim/` and the two `audit_*.py` lints
   ```sh
   python tools/sim/ai_sweep.py --list-rigs
   python tools/sim/ai_sweep.py --rig crazygame --rig spider \
-      --arm "shipped=" --arm "og150=aifieldpx=150&aifieldsize=0" --seeds 1-30 --captures 2
+      --arm "shipped=" --arm "og2008=aiscanrows=1&aicrosspenalty=0" --seeds 1-30 --captures 2
   ```
   Rigs are presets (level + the cap that card used) or `name:flags:seconds`; an arm is `label=<bare ?ai* query>`, so `shipped=` is the baked configuration. `--workers` defaults to 4 — **this box runs up to eight worktree agents, so do not raise it casually.** It needs a built `eahl` (`dotnet build tools/headless -c Debug`) and, like `aiwallnav`, benches whatever was last built — rebuild after editing `PlayerShip.cs` or you will measure the old constants.
 - **`tools/sim/net_jip_sync.py`**: the automated join-in-progress suite, and the only tool here that drives **two eahl PROCESSES**. A real listed host plays a level, a fresh menu-session joiner attaches to it every `--cadence` seconds, and the two worlds are DIFFED entity by entity once the attach settles. Needs a built `eahl`; `--selftest` is its own vacuity control (a run that tested nothing must come out RED).

@@ -16,7 +16,8 @@ namespace EvilAliensWeb.Compat.Net
     // attach: joiner arrives mid-level -> EvLaunch mirror -> EvReady -> ReplayLive + the latched
     // catch-up beats -> A WORLD THAT MATCHES THE HOST. That last claim is a diff, and a diff
     // needs both worlds -- which needs two PROCESSES, since one holds one `Game.Components`
-    // (see the "TWO PEERS WITH INDEPENDENT WORLDS IN ONE PROCESS IS UNREACHABLE" bullet).
+    // (Compat/Net/docs/transport.md, "TWO PEERS WITH INDEPENDENT WORLDS IN ONE PROCESS IS
+    // UNREACHABLE").
     // `python tools/sim/net_jip_sync.py` is the driver; this is what it reads off both ends.
     //
     // WHY IT IS GENERIC RATHER THAN A LIST OF PER-DIMENSION LEGS. Every replicated field of every

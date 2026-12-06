@@ -1471,14 +1471,9 @@ namespace EvilAliensWeb.Compat
 		// launch is warming. 0/1 = off.
 		public static int AiFastForward { get; private set; }
 
-		// AI steering/targeting knobs (card f4d1721f -- Game/EvilAliens/PlayerShip.cs). Null =>
-		// the baked value, so a shipped build is byte-identical. A/B them against the ?aibench
-		// counters, then bake a settled value in.
-		// NOTE (card c10e3e7f): "the baked value" is no longer always a single const. TWO knobs
-		// -- ?aifieldpx and ?aiaim -- resolve through PlayerShip.AiSkillByDifficulty, so their
-		// default depends on the tier the fight is being run at. An override here is still
-		// ABSOLUTE and wins over the tier row, which is what makes a per-tier A/B possible (and
-		// is how that table's values were chosen): pair it with ?difficulty=<tier>.
+		// AI steering/targeting knobs (Game/EvilAliens/PlayerShip.cs). Null => the baked value, so
+		// a shipped build is byte-identical. A/B them against the ?aibench counters, then bake a
+		// settled value in.
 		//   ?aismooth=<ms>   steering low-pass time constant (the anti-jitter lever)
 		//   ?aireact=<ms>    wall look-ahead, in milliseconds of closing travel
 		//   ?aigapmargin=<t> tiles a rival gap must beat the committed one by
@@ -1486,7 +1481,7 @@ namespace EvilAliensWeb.Compat
 		//   ?aicrosspenalty=<c> cost per blocked column the ship would have to cross
 		//   ?aithreatlead=<ms> how far ahead a moving threat is projected
 		//   ?aibossbias=<f>  distance discount applied to level-halting bosses when targeting
-		//   ?aiaim=<rad>     random error added to every shot's aim angle            [per-tier]
+		//   ?aiaim=<rad>     random error added to every shot's aim angle (PlayerShip.FixedSkill)
 		//                    (JunkBoss excepted -- it always gets exact aim)
 		public static float? AiSteerSmoothMs { get; private set; }
 
@@ -1532,14 +1527,6 @@ namespace EvilAliensWeb.Compat
 
 		public static float? AiAimSpreadRad { get; private set; }
 
-		// The AI's personal-space field around a threat (PlayerShip.ThreatFieldRange /
-		// ThreatFieldStrength):
-		//   ?aifieldpx=<px>    clearance wanted beyond ANY threat's hull            [per-tier]
-		//   ?aifieldsize=<f>   extra clearance per pixel of the threat's own half-extent
-		//   ?aifieldfall=<p>   exponent of the (1-t)^p falloff; higher = bites later and harder
-		// A big field with a FAST falloff is the point: the bot keeps well clear of something
-		// the size of the spider boss, while the outer half of the field stays cheap enough that
-		// it can still dive in to shoot and to weave through bullets.
 		// ?aismoothurgent=<ms> the smoothing floor used when the push is strong -- half of the
 		//                      "damp when calm, fly when not" balance in PlayerShip.DoAIMove.
 		public static float? AiSteerSmoothUrgentMs { get; private set; }
@@ -1549,10 +1536,6 @@ namespace EvilAliensWeb.Compat
 		//                    DoAIMove. Move() discards magnitude and thrusts at full acceleration
 		//                    along the ANGLE, so a cancelled-to-noise vector is a sprint in an
 		//                    arbitrary direction rather than a gentle nudge.
-		// `?airepeldelta=` (the repellents-only cancellation floor, card ada9e839) is GONE with
-		// its mechanism -- owner ruling, iterative rep 1: back to 2008's single blanket floor.
-		// `?aipark=` was the pre-ada9e839 spelling and is also gone: it was baked at 0.95, ABOVE
-		// the 0.8 seek, so it deleted every deliberate destination the bot had.
 		public static float? AiSteerNoiseFloor { get; private set; }
 
 		// ?aiseekdeadzone=<px>  the seek arrival's PARK radius since the hysteresis rework
@@ -1580,22 +1563,6 @@ namespace EvilAliensWeb.Compat
 
 		public static float? AiPowerupReachPx { get; private set; }
 
-		// ?aiasteroidscale=<f>  per-type repellent multiplier for ASTEROIDS only (card ada9e839).
-		//                       The belt is the one place a dense field of lethal obstacles has to
-		//                       out-argue an ordinary powerup detour, and a GLOBAL falloff change
-		//                       was already measured and declined elsewhere.
-		// ?aiasteroidrange=<f>  multiplier on the asteroid field's RANGE, and
-		// ?aiasteroidfall=<p>   the asteroid field's own falloff exponent (lower = earlier and
-		//                       gentler). The shape axes to ?aiasteroidscale='s magnitude axis --
-		//                       a taller mountain of the same width shoves the ship out of the
-		//                       belt, a wider shallower one leans on it the whole way across.
-		// ?aifieldcurve=classic      restore the 2008 threat-field SHAPE, max*(1-t^2), globally;
-		// ?aiasteroidcurve=classic   the same for ASTEROIDS only (wins over the global switch);
-		// ?aiasteroidflatpx=<px>     replace the asteroid field's size-scaled range with a flat
-		//                            absolute one -- 150 reproduces the 2008 field exactly.
-		// The port swapped a PLATEAU for a SPIKE (75% vs 12% strength at half range) and
-		// ?aifieldfall= only ever swept the exponent inside the port's family, so the original
-		// shape had never been measured. Card e88e21ca.
 		// ?aievade=0  turn OFF EvadeMovingThreat, the closest-approach path, so every threat is
 		//             handled by the radial field alone. Card ada9e839's measurement seam -- that
 		//             special case was measured under the 0.95 park and never inside the field
@@ -3153,16 +3120,15 @@ namespace EvilAliensWeb.Compat
 					// Radians, applied as RandomNextFloat(-aiaim, +aiaim) -- so this is the HALF
 					// width of the error arc and Pi (a full turn of spread) is a genuinely random
 					// shot. Capped there rather than lower because "fires in a random direction" is
-					// a legitimate skill FLOOR to A/B a tier row against, not a nonsense value.
+					// a legitimate skill FLOOR to A/B the fixed skill against, not a nonsense value.
 					if (float.TryParse(val, NumberStyles.Float, CultureInfo.InvariantCulture, out var aiaim) && aiaim >= 0f)
 					{
 						AiAimSpreadRad = MathHelper.Min(aiaim, MathHelper.Pi);
 					}
 					else
 					{
-						// Per-tier (PlayerShip.AimSpread resolves to Skill.AimRad): with no override
-						// standing there is no single number to name, and the tier is not settled at
-						// parse time, so say which TABLE is in force rather than guess a row.
+						// With no override standing, PlayerShip.AimSpread resolves to
+						// FixedSkill.AimRad, so name that skill (logic_probe pins the wording).
 						RejectFlagValue(key, val, "a number >= 0",
 							AiAimSpreadRad.HasValue ? InForce(AiAimSpreadRad.Value) : "the fixed skill row");
 					}

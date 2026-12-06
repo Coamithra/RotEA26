@@ -7,7 +7,7 @@ namespace EvilAliens;
 // the draw DOWN just enough to fit `maxWidth`, and never scales UP past `baseScale` (a
 // short string like "Turbo" keeps its original size). Callers measure with
 // SpriteFont.MeasureString (design-size -- the menufont atlas's 3x supersample is
-// already divided out, see CLAUDE.md's "Custom font" bullet) and pass the resulting
+// already divided out, see web/EvilAliensWeb/docs/rendering.md's custom-font bullet) and pass the resulting
 // unscaled width in; centering (origin = MeasureString/2) is unaffected since the
 // returned scale is applied uniformly to the same unscaled origin the caller already
 // computes.

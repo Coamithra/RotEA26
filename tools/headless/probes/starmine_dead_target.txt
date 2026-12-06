@@ -66,7 +66,7 @@
 # `Asplode` spawns exactly two blue Explosions and the fly-off spawns none. An earlier cut asserted
 # `!IsDead` and failed for exactly that reason.
 #
-# NO PROTOCOL BUMP. `NetFxKind` is APPEND-ONLY with a REJECT policy (net CLAUDE.md), the EvFx frame
+# NO PROTOCOL BUMP. `NetFxKind` is APPEND-ONLY with a REJECT policy (Compat/Net/docs/protocol.md), the EvFx frame
 # is unchanged, and peers are pinned to an identical binary by the `eaBuildHash` compat key -- so
 # a peer that could receive kind 3 is by construction one that knows it. `NetProtocol.TryFxKind`'s
 # bound moves with the enum, and `logic_probe`'s `ProbeWireEnums` cross-checks every validator

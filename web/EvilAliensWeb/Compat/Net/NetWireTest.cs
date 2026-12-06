@@ -13,7 +13,7 @@ namespace EvilAliensWeb.Compat.Net
     //   * the TRANSPORT CONTRACT. Two impls shipped (BroadcastChannel, WebRTC) and both are
     //     unreachable outside a browser, so "the lane bit survives", "the senderId is the
     //     sender", "a bye reaches the peers" were only ever observed incidentally in a
-    //     two-window run whose rates are meaningless (see this directory's CLAUDE.md).
+    //     two-window run whose rates are meaningless (see the two-window GOTCHA in this directory's docs/claims-score-hud.md).
     //   * the CODEC round trip THROUGH a transport. NetProtocol's encoders and decoders are
     //     each exercised (logic_probe's ProbeWireEnums drives the validating decoders;
     //     NetPuppets.WireRoundTripTest drives EvDeath into the real ScoreVisualiser), but

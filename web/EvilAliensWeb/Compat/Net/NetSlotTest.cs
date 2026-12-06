@@ -12,7 +12,7 @@ namespace EvilAliensWeb.Compat.Net
     // built a remote puppet and the two players simply never saw each other. Nothing was drawn
     // wrong, nothing threw, nothing was logged above a debug line, and it could not self-heal.
     // No screenshot can show that. Reaching it live needs two visible OS windows, a signaling
-    // rig, and an attract demo to roll the right branch (see web CLAUDE.md, "JIP pass trap 3").
+    // rig, and an attract demo to roll the right branch (see Compat/Net/docs/game-browser.md, "JIP pass trap 3").
     //
     // It drives the REAL decision points -- NetSession.DecideSlotAdopt (what the client does
     // with a grant) and NetSession.FirstMutuallyFreeSlot (what the host grants) -- plus the real
@@ -463,7 +463,7 @@ namespace EvilAliensWeb.Compat.Net
             // Nor does anything here reach GameScene.Terminate: the attract-roster leg feeds the
             // allocator a roster it seats by hand, so it shows what a stale roster COSTS, not that
             // the scene exit now clears it. That half is an eahl run -- ?menu, let the attract
-            // demo seat itself, Esc back out, eaOracleRoster (web CLAUDE.md, roster-slots bullet).
+            // demo seat itself, Esc back out, eaOracleRoster (Compat/Net/docs/roster-slots.md, roster-slots bullet).
             sb.Append("\n  NOT covered (eahl run): that GameScene.Terminate itself clears the roster.");
             return sb.ToString();
         }

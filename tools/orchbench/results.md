@@ -68,7 +68,7 @@ Why it matters MORE now: card bb949dd9 moved the boss standoff outward by the bo
 
 The bot has everything it needs: AlienDrawableGameComponent.ObservedVelocity is already measured from real position deltas and is already what DoAIMove's cone/evade terms use. A first-order lead (solve for the intercept along the bullet's constant 0.78 px/ms, fall back to the current position if no solution) is the obvious shape.
 
-Measure it, do not assume it: rigs are marsboss (?level=Level2&marsboss) and brainboss (?level=Level3&brainboss) via python tools/sim/ai_sweep.py, N=60 paired by seed per web CLAUDE.md's measurement bar. The metric is TIME-TO-VICTORY (a lead that works kills faster), with deaths and killers= as the regression columns. Note aim spread (PI/12 at Very_Hard) may swamp the lead on small targets -- a null result is a real possible outcome and worth recording either way.
+Measure it, do not assume it: rigs are marsboss (?level=Level2&marsboss) and brainboss (?level=Level3&brainboss) via python tools/sim/ai_sweep.py, N=60 paired by seed per web/EvilAliensWeb/docs/ai.md's measurement bar. The metric is TIME-TO-VICTORY (a lead that works kills faster), with deaths and killers= as the regression columns. Note aim spread (PI/12 at Very_Hard) may swamp the lead on small targets -- a null result is a real possible outcome and worth recording either way.
 
 ### AI: spider rig -- Lazer is ~90% of the bot's deaths; reposition instead of sparing
 

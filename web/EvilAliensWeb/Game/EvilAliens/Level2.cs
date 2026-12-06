@@ -505,7 +505,7 @@ internal class Level2 : GameScene
 			posePinned &= spider.PoseIsPinned;
 		}
 		// `pose=` is asserted by tools/headless/probes/flyspider_bench.txt. Every measurement in
-		// web/EvilAliensWeb/CLAUDE.md's flatten section is a diff between two bench captures, which
+		// web/EvilAliensWeb/docs/enemies.md's flying-spider bullet is a diff between two bench captures, which
 		// is only meaningful while the pose really is pinned -- and a spider that started rolling
 		// its flap phase again would change no console output and no behaviour, only quietly make
 		// every future capture pair incomparable. So the rig states its own precondition.

@@ -11,7 +11,7 @@
 //
 // WHY TWO PROCESSES AT ALL. One process cannot hold two worlds -- `ComponentBin`'s only ctor
 // binds `game.Components`, `Oracle`/`CollisionHandler` bind that same collection, and
-// `ServiceHelper` is a process-global registry (net CLAUDE.md, "TWO PEERS WITH INDEPENDENT
+// `ServiceHelper` is a process-global registry (web/EvilAliensWeb/Compat/Net/docs/transport.md, "TWO PEERS WITH INDEPENDENT
 // WORLDS IN ONE PROCESS IS UNREACHABLE"). So a genuine host-vs-client world diff needs two.
 //
 // THIS FILE IS eahl-ONLY. It lives under tools/headless/ deliberately: `System.Net.Sockets` is

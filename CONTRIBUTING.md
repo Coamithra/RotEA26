@@ -157,9 +157,10 @@ proof.
 - For anything content/path-sensitive, **spot-check the LIVE URL** — content paths are
   case-sensitive on both hosts, localhost isn't.
 - **Docs are split** — when a change adds a convention/flag/gotcha, update the right file:
-  root `CLAUDE.md` (workflow/cross-cutting), `web/EvilAliensWeb/CLAUDE.md` (game/engine features),
-  `web/EvilAliensWeb/Compat/Net/CLAUDE.md` (online co-op / net layer),
-  `tools/CLAUDE.md` (asset pipelines).
+  root `CLAUDE.md` (workflow/cross-cutting rules only), `docs/` (debug flags, verification detail,
+  AI bench, deploy), `web/EvilAliensWeb/CLAUDE.md` + `web/EvilAliensWeb/docs/` (game/engine features),
+  `web/EvilAliensWeb/Compat/Net/CLAUDE.md` + `web/EvilAliensWeb/Compat/Net/docs/` (online co-op / net layer),
+  `tools/CLAUDE.md` + `tools/docs/` (asset pipelines).
 
 ## Filing a follow-up card (Phase 6 step 11)
 
@@ -183,13 +184,13 @@ Read the matching doc section *before* designing (each has known gotchas):
 
 | Card touches | Read first |
 |---|---|
-| Drawing / sprites / shaders / textures | root `CLAUDE.md` verification rules + `web/…/CLAUDE.md` (harness, straight alpha) + `tools/CLAUDE.md` (shaders, textures) |
-| Fades / transitions / timed FX / feel | root `CLAUDE.md` "Verification" (scrub scenes, isolation sims) |
-| Audio / music | `web/…/CLAUDE.md` "Audio runtime" + `tools/CLAUDE.md` "Audio" |
-| Text / font | `web/…/CLAUDE.md` "Rendering / text" |
-| Input / menus / overlays | `web/…/CLAUDE.md` "Input" (outside-`#app` pattern, `eaPress`) |
-| Resolution / present / post-FX | `web/…/CLAUDE.md` "Architecture" + "Feel / post FX" |
-| Saves / trim / hosting | root `CLAUDE.md` gotchas (trim, case-sensitivity) + `web/…/CLAUDE.md` (saves) |
-| Online co-op / net layer / WebRTC | `web/EvilAliensWeb/Compat/Net/CLAUDE.md` (loads automatically under `Compat/Net/`) + `plans/stage11-online-coop.md` |
+| Drawing / sprites / shaders / textures | root `CLAUDE.md` verification rules + `web/EvilAliensWeb/docs/sprite-harness.md` + `web/EvilAliensWeb/docs/rendering.md` (harness, straight alpha) + `tools/CLAUDE.md` (shaders) + `tools/docs/textures.md` (textures) |
+| Fades / transitions / timed FX / feel | root `CLAUDE.md` "Verification" + `docs/verification.md` (scrub scenes, isolation sims) |
+| Audio / music | `web/EvilAliensWeb/docs/audio.md` "Audio runtime" + `tools/CLAUDE.md` "Audio" + `tools/docs/audio.md` |
+| Text / font | `web/EvilAliensWeb/docs/rendering.md` "Rendering and text" |
+| Input / menus / overlays | `web/EvilAliensWeb/docs/input.md` "Input" (outside-`#app` pattern, `eaPress`) |
+| Resolution / present / post-FX | `web/EvilAliensWeb/docs/ARCHITECTURE.md` "Architecture" + `web/EvilAliensWeb/docs/feel-and-post-fx.md` "Feel and post FX" |
+| Saves / trim / hosting | root `CLAUDE.md` gotchas (trim, case-sensitivity) + `web/EvilAliensWeb/docs/ARCHITECTURE.md` (saves) |
+| Online co-op / net layer / WebRTC | `web/EvilAliensWeb/Compat/Net/CLAUDE.md` (loads automatically under `Compat/Net/`) + `web/EvilAliensWeb/Compat/Net/docs/ARCHITECTURE.md` (section map) + `plans/stage11-online-coop.md` |
 | Generated `Game/` code | root `CLAUDE.md` gotchas (Xbox build, codegen) |
 | Exit / "boss key" launcher | root `CLAUDE.md` "Related repos" — edit the separate `meridian` repo, not this tree |

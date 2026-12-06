@@ -6,7 +6,7 @@ Trello `a66fc73e`. Branch `spike/wall3d-batched`, worktree `wt2`, dev port `5282
 `e511a08` then committed to real 3D as the ONLY tower path and deleted the flag along with the
 entire sprite-slice machinery. Read what follows as the as-shipped design, except where a line
 is explicitly marked as spike-era. This doc is kept because it is the design rationale for the
-geometry, and is cited from `Wall.cs`, `DebugFlags.cs` and `web/EvilAliensWeb/CLAUDE.md`.
+geometry, and is cited from `Wall.cs`, `DebugFlags.cs` and `web/EvilAliensWeb/docs/walls.md`.
 
 ## Context
 

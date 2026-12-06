@@ -5,10 +5,7 @@ The original source was lost; it was recovered by decompiling the shipped Xbox 3
 package, and is ported to run in the browser via **KNI** (an XNA-4.0-compatible
 engine with a Blazor WebAssembly / WebGL backend) — output is a static site.
 
-**Play it live:** https://coamithra.github.io/RotEA26/ — that is the current public
-build, published 2026-07-23 and by now hundreds of commits stale. Hosting is
-mid-migration to https://haraldmaassen.com/RotEA26/, which does not exist until the
-first deploy runs there; see [`docs/DEPLOY.md`](docs/DEPLOY.md).
+**Play it live:** https://haraldmaassen.com/RotEA26/ (the old `coamithra.github.io/RotEA26/` address redirects there). Publishing is a manual step; see [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Status
 

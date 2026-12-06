@@ -91,7 +91,7 @@ eval NetIntroGate
 # which wire a run was on).
 # The protocol version is deliberately NOT pinned in these expects -- the assertion is
 # that a real session STARTED with the right role and room, and the version number is
-# owned by NetSession.ProtocolVersion and the table in Compat/Net/CLAUDE.md. Pinning it
+# owned by NetSession.ProtocolVersion and the table in Compat/Net/docs/protocol.md. Pinning it
 # here only made every protocol bump edit three unrelated probes (and, in a parallel
 # batch, collide on them). Card 9ccfe295.
 expect \[net\] session start role=host room=introgate protocol=v[0-9]+ transport=InMemory

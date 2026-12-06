@@ -20,7 +20,7 @@
 # bottom of this file. Do NOT replace this file with the export: the export contains
 # only what that one session recorded, so overwriting deletes every level you did not
 # play. See that block's header for the two ways a capture comes back short, and read
-# the capture gotchas in web/EvilAliensWeb/CLAUDE.md before taking one.
+# the capture gotchas in web/EvilAliensWeb/docs/preload.md before taking one.
 #
 # Release builds only READ this file; they never record or append.
 

@@ -32,7 +32,7 @@ namespace EvilAliensWeb.Compat.Net
     // speeds up again rather than a crash.
     //
     // THE SLOW MOTION IS A TIME SCALE AND THAT IS DELIBERATE (the analysis is in
-    // Compat/Net/CLAUDE.md). Juice.AddHitStop is refused inside a session because a freeze is
+    // Compat/Net/docs/claims-score-hud.md). Juice.AddHitStop is refused inside a session because a freeze is
     // scale ZERO on ONE peer; this is 0.4 on BOTH, and the whole net layer runs on real time, so
     // the wire carries the slowed truth and no puppet is corrected backward.
     //

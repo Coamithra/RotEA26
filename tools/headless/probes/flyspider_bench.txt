@@ -1,7 +1,7 @@
 # PROBE: the ?flyspidercount= bench still spawns its full population with a PINNED pose.
 #
 # PINS: FlyingSpider.PosePinned + the Reset/Randomize branches in FlyingSpider.Initialize
-# (card 1cd47879). Every flatten measurement in web/EvilAliensWeb/CLAUDE.md's flying-spider
+# (card 1cd47879). Every flatten measurement in web/EvilAliensWeb/docs/enemies.md's flying-spider
 # section is a DIFF between two bench captures -- swarm vs per-spider, N=1 byte-identical,
 # N=4 five pixels -- and every one of those is meaningless the moment two boots stop landing
 # the same pose.

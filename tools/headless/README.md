@@ -281,7 +281,7 @@ unavailable · `4` `--fake-no-audio-device` could not install its `alsoft.ini`.
   picked up on the next run with no copy step.
 - **Nothing in `web/` knows this exists.** Same isolation rule as `tools/sim/logic_probe`: no
   `ProjectReference` either way (that project targets browser-wasm and cannot be referenced from a
-  desktop exe), and CI only publishes `web/EvilAliensWeb`. The shipped build is unaffected.
+  desktop exe), and a deploy publishes only `web/EvilAliensWeb`. The shipped build is unaffected.
 
 ## Two processes, one co-op session (`?net=`, `--nettime game`, `--net-port`)
 
@@ -330,7 +330,7 @@ falling back to the GPU, which would make a "works headlessly" result meaningles
 
 ## Keeping it working
 
-The csproj pins the same `nkast.*` `4.1.9001.*` versions as `web/EvilAliensWeb.csproj` — **keep them
+The csproj pins the same `nkast.*` `4.1.9001.*` versions as `web/EvilAliensWeb/EvilAliensWeb.csproj` — **keep them
 in lockstep**, the whole point is that this runs the same code on the same engine. If a new
 `ea*` JS function is added to `index.html`, give it a case in `HeadlessJsRuntime` (unhandled calls
 return `default` and are reported under `--verbose`, which is safe but silent). New `Game/` or

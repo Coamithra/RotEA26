@@ -14,7 +14,7 @@ outside that corner, and the fade silently did nothing -- active game objects st
 for the whole 1.5 s and then vanished at the purge. Nothing threw, nothing logged, and the timer,
 the blend state and the tint alpha were all provably correct.
 
-THE RULE, and it is exactly the claim web CLAUDE.md makes ("Whole-texture draws MUST clamp their
+THE RULE, and it is exactly the claim web/EvilAliensWeb/docs/content-and-textures.md makes ("Whole-texture draws MUST clamp their
 source to LogicalBounds() -- the wrapper's Draw overloads do"): inside `SpriteBatchWrapper`, every
 `spriteBatch.Draw(...)` carries a source rectangle. `LogicalBounds()` is the usual one; a
 caller-supplied `Rectangle` (the tile walk's `b`, the group-flatten `used` box) is equally fine --
@@ -22,7 +22,7 @@ the point is that SOMETHING bounds the sample.
 
 THE ONE EXEMPTION: a batch begun with a custom `Effect` may sample the full padded texture,
 because that is the `ContentScale` (= logical/padded) contract -- `DrawEffect` hands the shader
-the ratio and the shader does its [0,1] frame math in `tc/ContentScale` (web CLAUDE.md, "DXT
+the ratio and the shader does its [0,1] frame math in `tc/ContentScale` (web/EvilAliensWeb/docs/content-and-textures.md, "DXT
 textures are PADDED"). Clamping there would double-correct.
 
 SCOPE is deliberately this ONE file: it is the wrapper whose overloads the docs vouch for, and

@@ -923,7 +923,7 @@ namespace EvilAliensWeb.Compat.Net
         // born moving. With the spawn modelled properly the same rows read 0.013 / 0.013 / 0.014
         // / 0.019, and the steady-state penalty is ~4x to ~21x the host, not ~100x. The COMPARISON
         // this constant rests on is unaffected -- both columns carried the same transient -- and
-        // 2x-turn still wins at every N. See the ANCHORED MOTION section in Compat/Net/CLAUDE.md.
+        // 2x-turn still wins at every N. See the ANCHORED MOTION section in Compat/Net/docs/puppet-motion.md.
         // i.e. flat in the world size instead of degrading 3.7x, at the cost of a hair at N=16 --
         // which the 150 ms FLOOR keeps, since below 75 ms of turn the fixed window is the better of
         // the two. A longer window is NOT free in general (it holds a bigger error for longer), so

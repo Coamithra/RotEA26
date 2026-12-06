@@ -294,7 +294,7 @@ def diff_entity(h, c, tol, stats):
     #
     # WHAT NOW COVERS THE DEATH CHOREOGRAPHY: `eaNetDeathFx` and the EvDying/EvDeath probes, not
     # this suite -- it never had a way to time a join into a 2.5-5 s death window anyway (see the
-    # "not reached" row of the mutation matrix in net CLAUDE.md).
+    # "not reached" row of the mutation matrix in Compat/Net/docs/jip-suite.md).
     # `prov=` and `owner=` below are NOT gated by it: they are identity, not a sample, and a
     # provisional puppet is just as wrong for dying while provisional.
     transit = in_transition(h) or in_transition(c)
@@ -388,7 +388,7 @@ def diff_entity(h, c, tol, stats):
                 #    WHAT THIS DOES NOT COVER, stated plainly because a tolerance would have
                 #    hidden it: a wrong-but-LOWER apply is indistinguishable from ordinary local
                 #    damage seen from the host's side, so "NetApplyHp assigns the received value"
-                #    is not this suite's to prove -- see the suite section in net CLAUDE.md.
+                #    is not this suite's to prove -- see the suite section in Compat/Net/docs/jip-suite.md.
                 live = fnum(c, "hp")
                 if live is not None and live > got:
                     bad.append(("hp-clamp",
@@ -679,7 +679,7 @@ def run_join(host, room, port, args, index, stats):
                     # and a few snapshot rounds to correct it, then stop.
                     # Rounds UP -- the settle length is a MEASURED number (see the flag's
                     # help), and truncating would quietly settle for less than the figure
-                    # net CLAUDE.md quotes whenever --chunk does not divide it.
+                    # Compat/Net/docs/jip-suite.md quotes whenever --chunk does not divide it.
                     #
                     stepped = 0
                     while stepped < args.settle_after:

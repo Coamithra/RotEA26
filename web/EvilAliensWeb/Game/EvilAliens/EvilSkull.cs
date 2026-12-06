@@ -178,7 +178,7 @@ internal class EvilSkull : KillableAlien
 		// between 1 and the cap instead of the cap -- which is what the bug report ("sometimes
 		// shoots a massive series of bullets, rather than the expected number") was describing.
 		// The cap itself, (int)(4 * DifficultyModifier), is a separate and DELIBERATE thing: it
-		// climbs with the difficulty time-ramp (see web CLAUDE.md), so a late-level volley really
+		// climbs with the difficulty time-ramp (see web/EvilAliensWeb/docs/enemies.md), so a late-level volley really
 		// is 8-9 shots where an opening one is 4.
 		bulletsfired = 0;
 		color = Color.White;

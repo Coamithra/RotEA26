@@ -35,7 +35,7 @@ box differs from the Linux CI, which just consumes the committed outputs (same
 model as tools/shaders/build_shaders.py and tools/audio/build_audio.py).
 
 The committed .dds are built at --padtest 100 (a deliberate over-pad canary; see check_canary and
-web CLAUDE.md) even though --padtest defaults to 0, so a run that would pad an asset LESS than the
+web/EvilAliensWeb/docs/content-and-textures.md) even though --padtest defaults to 0, so a run that would pad an asset LESS than the
 file it is replacing is refused before anything is written. --drop-canary is the opt-out.
 
 Usage:
@@ -100,8 +100,8 @@ def target_dims(w, h, pad_extra=0):
 # How far the logical edge is replicated into the pad (see edge_gutter). ONE texel is all
 # correctness needs -- bilinear can never reach further past the source rect. 4 rounds that up to a
 # full BC3 block so that under a large pad no block the sampler can touch also holds transparent
-# pad -- which is the case that ships, since the committed .dds are --padtest 100 builds (web
-# CLAUDE.md, "The canary is LEFT ON"). At a minimal mult-of-4 pad (0-3 px) the whole pad is filled
+# pad -- which is the case that ships, since the committed .dds are --padtest 100 builds (
+# web/EvilAliensWeb/docs/content-and-textures.md, "The canary is LEFT ON"). At a minimal mult-of-4 pad (0-3 px) the whole pad is filled
 # and the rounding is moot.
 GUTTER = 4
 
@@ -178,7 +178,7 @@ def src_png(asset):
 # ---------------------------------------------------------------------------------------------
 # The --padtest canary gate (Trello 06c6c741).
 #
-# The committed .dds are deliberately built at --padtest 100 (web CLAUDE.md, "The canary is LEFT
+# The committed .dds are deliberately built at --padtest 100 (web/EvilAliensWeb/docs/content-and-textures.md, "The canary is LEFT
 # ON") while --padtest DEFAULTS TO 0 -- so a plain `python tools/textures/build_textures.py` used
 # to silently strip the canary off every texture it touched, and the diff read as a harmless size
 # win. So before anything is written, every SELECTED dxt asset is compared against the .dds already

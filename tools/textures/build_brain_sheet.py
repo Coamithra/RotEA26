@@ -64,7 +64,7 @@ DEFAULT_SRC = r"C:\Programming\AnimGen\data\exports\brain_20260625_005814_18720b
 # is ~1.07 texel:pixel there. It does go a hair soft at the top of the breathe: Braineroid
 # multiplies scale by pulsate (1.00..1.14), so the peak is 228 design px = ~547 device px,
 # ~0.94 texel:pixel. That is the only upscaling, and it is 6% for a fraction of a cycle.
-# Full write-up (incl. the draw-path gotchas): web/EvilAliensWeb/CLAUDE.md,
+# Full write-up (incl. the draw-path gotchas): web/EvilAliensWeb/docs/enemies.md,
 # "Animated Braineroid".
 FRAME_STEP = 4          # keep every Nth source frame (4 = quarter the frames, ~20)
 COLS, ROWS = 5, 4       # grid => COLS*ROWS cells; any kept frames beyond that are dropped

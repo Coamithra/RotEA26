@@ -311,7 +311,7 @@ public class PlayerShip : AlienDrawableGameComponent
 	// lines above (`edgeMargin`/`maxSteerStrength` in DoAIMove). So `?aitopedgestrength=0` does
 	// not disable an edge push, it restores the 2008 treatment exactly -- which is what makes it
 	// the null arm rather than a mutilation. Card 2248e5eb; verdict recorded in
-	// web/EvilAliensWeb/CLAUDE.md.
+	// web/EvilAliensWeb/docs/ai-baselines.md.
 	public const float DefaultTopEdgeDangerPx = 170f;
 
 	private static float TopEdgeDangerPx => EvilAliensWeb.Compat.DebugFlags.AiTopEdgeDangerPx ?? DefaultTopEdgeDangerPx;
@@ -493,7 +493,7 @@ public class PlayerShip : AlienDrawableGameComponent
 	// So what ships is neither era's formula -- 2008's base with the port's size term -- and it
 	// survives on MEASUREMENT, not on either doctrine: zero significant losses on any of the five
 	// rigs, and the best spider-rig victory count of every arm tried. The full table is in
-	// web/EvilAliensWeb/CLAUDE.md; the arms are reachable as ?aifieldpx= x ?aifieldsize=.
+	// web/EvilAliensWeb/docs/ai-baselines.md; the arms are reachable as ?aifieldpx= x ?aifieldsize=.
 	public const float VeryHardThreatFieldBasePx = 150f;
 
 	// Extra clearance per pixel of the threat's own half-extent. The spider boss gets a field
@@ -691,7 +691,7 @@ public class PlayerShip : AlienDrawableGameComponent
 	//     +-200ms of 700 is distinguishable at N=30. The nearest measurably-worse value is 200ms,
 	//     a 3.5x change one step above total collapse (80ms wins 0 of 30) -- and at 200ms the knob
 	//     is inert on SpaceDodge, Level3 and Level1, so the row would change exactly one level.
-	// Full tables and the rigs: web/EvilAliensWeb/CLAUDE.md, the per-tier skill bullet. **Don't
+	// Full tables and the rigs: web/EvilAliensWeb/docs/ai.md, the per-tier skill bullet. **Don't
 	// re-add either without re-running that campaign**, and mind the instrument caution that came
 	// with it: `contacts` is floored by ClampIntoWallSpace -- the hard override runs regardless of
 	// how far ahead the bot looked -- so wall look-ahead only shows up where `turn` can carry it.
@@ -1437,7 +1437,7 @@ public class PlayerShip : AlienDrawableGameComponent
 				// tick). Adopting a diverted option would satisfy list.Count with a component
 				// the world does not have, and the reconcile would never notice. On a refusal
 				// leave the list alone and let the next packet retry -- the NetSession
-				// SpawnPuppet rule, root CLAUDE.md.
+				// SpawnPuppet rule, web/EvilAliensWeb/docs/component-lifecycle.md.
 				if (!collection.TryAdd((GameComponent)(object)option))
 				{
 					break;
@@ -3489,7 +3489,7 @@ public class PlayerShip : AlienDrawableGameComponent
 	//     `?aismooth=0`, and validates the low-pass on it); with the low-pass in place BOTH wall
 	//     algorithms are smooth, and the 2008 one is if anything smoother while dying more.
 	//     So do not defend these constants on churn -- they earn their keep on SURVIVAL, and the
-	//     audit's paired numbers are in web/EvilAliensWeb/CLAUDE.md.
+	//     audit's paired numbers are in web/EvilAliensWeb/docs/ai-baselines.md.
 
 	// Steer toward the committed gap in this wall, and away from tiles that are close in the
 	// direction of travel. Called once per Wall in the steering loop; only ever adds to

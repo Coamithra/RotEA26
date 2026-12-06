@@ -106,7 +106,7 @@ namespace EvilAliensWeb.Compat.Net
         // It is the one Ev* that scales GAME TIME on the far peer, which is why it is NOT an
         // EvFx (that lane is host-only and contractually draw/audio only). It is safe -- and
         // safer than the pre-card unilateral slowdown -- because the scaling is SYMMETRIC and
-        // the whole net layer runs on real time: see the slow-motion bullet in Compat/Net/CLAUDE.md.
+        // the whole net layer runs on real time: see the slow-motion bullet in Compat/Net/docs/claims-score-hud.md.
         public const byte EvSlowmo = 25;
 
         // Card 37f3a663, EITHER PEER, reliable: "one of my ships died and its respawn clock has
@@ -628,7 +628,7 @@ namespace EvilAliensWeb.Compat.Net
 
         // v8: [type][protocolVersion][isHost][buildHash:8][flags:1][primarySlot:1][peerId:8]
         // [blockedSlots:1] = 22 bytes. The
-        // build hash (FNV-1a 64 of the eaBuildHash string deploy.yml stamps) enforces "peers run
+        // build hash (FNV-1a 64 of the eaBuildHash string tools/deploy_web.py stamps) enforces "peers run
         // the identical published binary" -- a stale-cached client is REJECTED, not subtly
         // desynced. Flags currently carry only the DebugFlags.Active bit (menu-lobby
         // sessions refuse gameplay-hijacking flags; the ?net= dev path is anything-goes).

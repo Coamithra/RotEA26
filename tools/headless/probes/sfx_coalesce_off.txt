@@ -17,8 +17,8 @@
 #
 # NO `expect-not admitted=1` HERE, deliberately. It discriminates nothing the positive above does
 # not already exclude, and its obvious spelling silently matches `admitted=12` as a prefix -- a
-# control that cannot fail, written in a way that can only fail wrongly (tools/CLAUDE.md's
-# explicit-control-line lesson).
+# control that cannot fail, written in a way that can only fail wrongly (the
+# explicit-control-line lesson in tools/docs/logic-probe.md).
 #
 # MUTATION-TESTED: deleting the `case "sfxcoalesce":` arm from DebugFlags.Parse fails this file
 # (`started=1 coalesced=11` where 12 were asked for) while sfx_coalesce.txt stays green -- which

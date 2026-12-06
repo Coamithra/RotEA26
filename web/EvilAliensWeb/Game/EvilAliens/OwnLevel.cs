@@ -68,7 +68,7 @@ internal class OwnLevel : GameScene
 	// THE RESULT (eahl, Very_Hard, N=6, no ?invuln): walls only 229 deg/s, spawners only 61, full
 	// level 404, Level 3 walls only 29. So this grid alone churns ~7.9x Level 3's grid alone: the
 	// churn IS the walls, the enemy stream contributes about a seventh of it, and the two are
-	// superadditive. Full numbers and the rig caveats: web/EvilAliensWeb/CLAUDE.md, the OwnLevel
+	// superadditive. Full numbers and the rig caveats: web/EvilAliensWeb/docs/ai-baselines.md, the OwnLevel
 	// row of the challenge-level completion matrix.
 	protected override void PopulateEventList()
 	{

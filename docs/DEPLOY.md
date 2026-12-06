@@ -101,7 +101,7 @@ compares it and rejects a mismatched peer with an "update required" notice, and
 the game browser filters the room list on it. Change the recipe and you split the
 player base across the boundary; `--selftest` exists to make that impossible to do
 by accident. **That workflow is now deleted, so `--selftest` IS the only record of the
-recipe** — there is nothing left to re-derive it from. A `dev` hash on a live site is a deploy that did not stamp — it
+recipe** — there is nothing left to re-derive it from. `--selftest` is mutation-tested (separator, path prefix and sort order each flip it to FAIL). A `dev` hash on a live site is a deploy that did not stamp — it
 also leaves the frame-profiler HUD visible, which keys off the same value.
 
 ### The hash identifies a PUBLISH, not a commit
@@ -236,3 +236,16 @@ mean two different roots. Do not re-point it back here.
 
 A `.claude/worktrees/wt<k>` worktree has no `.env` of its own; the tool falls back to
 the root checkout's copy.
+
+## Signaling server host (shared Hetzner Cloud VPS)
+
+The online co-op signaling server lives on a shared Hetzner VPS:
+
+- **Server:** Hetzner CX22, Ubuntu 24.04 — IP `46.225.218.207`
+- **SSH:** `ssh root@46.225.218.207`
+- **Code:** `/opt/<PROJECT_NAME>/` (this project's server code goes in `/opt/rotea/`; NotZelda lives at `/opt/NotZelda/` on the same box — don't touch it)
+- **Ports already in use:** 8080 (NotZelda game server), 8081 (`notzelda-llama` llama-server), 8091 (this project's `rotea` signaling server), 80/443 (nginx), plus the fighting game's port — **check `ss -tlnp` for the live list before claiming a port**; pick a free one for this project.
+- **Services:** manage via systemd — `systemctl restart <service>` / `journalctl -u <service> -f`. Existing units: `notzelda`, `notzelda-llama`, `rotea` (this project's, port 8091).
+- **nginx** serves static files / reverse-proxies. Keep each project's config in its OWN included file rather than editing another project's blocks in place: rotea ships `server/signal/nginx-location.conf`, installed as `/etc/nginx/rotea-locations.conf` and pulled into the shared `notzelda.haraldmaassen.com` 443 block by a one-line `include` (deliberately NOT a new vhost — the game is served from that same host).
+- **Deploy:** `ssh` in, update `/opt/<PROJECT_NAME>`, then restart the project's service. **This project's `/opt/rotea` is NOT a git checkout** — it is an scp'd copy of `server/signal/`, so there is no `git pull` to run; follow `server/signal/README.md` → "Updating an existing deployment" (stage to `server.new`, run `test_signal.py` there, swap, `systemctl restart rotea`). **Merging a PR deploys nothing** — neither the server (manual) nor the game (manual, see above); a networked client feature needs both, or the live site talks to a server that does not speak its protocol.
+- **Shared box etiquette:** it's a small CPU-only VPS (2 vCPU / 4GB RAM) also running an LLM server — keep resource usage modest and never stop/restart the `notzelda*` (or other projects') services from this project.

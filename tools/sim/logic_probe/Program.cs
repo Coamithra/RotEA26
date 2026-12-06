@@ -1431,7 +1431,7 @@ internal static class Program
     // FOUR branches. Every one of them is chosen by something other than the numbers -- a flag,
     // a latch, a history bit -- so only a table can cover them, and the card that split this out
     // as a pure function did so after measuring that a mutation dropping one branch passed an
-    // entire probe suite (see the ANCHORED MOTION section of Compat/Net/CLAUDE.md).
+    // entire probe suite (see the ANCHORED MOTION section of Compat/Net/docs/puppet-motion.md).
     //
     // The new branch is SCRIPTED: a type that moves by writing Position directly can ANNOUNCE the
     // velocity it is moving at, and that answer outranks both fallbacks (a marked teleport, a
@@ -1849,7 +1849,7 @@ internal static class Program
         // the game than it does here -- measured, MarsBoss's entry ramp peaks at 7.8 px/ms for a
         // single frame and IS refused, against the 2.404 sustained below. So this table's claim
         // is "no real mover's sustained speed is refused", not "no real mover is ever refused".
-        // The accepted cost is stated at the card and in web/EvilAliensWeb/CLAUDE.md.
+        // The accepted cost is stated at the card and in web/EvilAliensWeb/docs/ai-fields.md.
         //
         // NOTE ALSO that the separation leg below passes at exactly 5.00 >= 2 x 2.50, i.e. with
         // ZERO margin on the left-hand side: raising any speed in this table breaks it. That is

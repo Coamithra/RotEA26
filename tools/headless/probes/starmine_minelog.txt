@@ -4,7 +4,7 @@
 #         (lvl 3, aka death stars) seem to also explode when they reach a dead player's
 #         location"* -- was investigated over three sessions and could not be reproduced; what
 #         survives the card is the tool that made it answerable, plus the argument in
-#         web/EvilAliensWeb/CLAUDE.md that no longer needs re-deriving. This probe is what stops
+#         web/EvilAliensWeb/docs/enemies.md that no longer needs re-deriving. This probe is what stops
 #         that tool rotting silently, because EVERY PART OF IT IS INVISIBLE:
 #
 #         1. THE MINE'S DECISIONS ARE NOT DRAWN. A locked mine and a free one are the same

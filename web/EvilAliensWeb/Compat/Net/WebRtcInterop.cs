@@ -129,7 +129,7 @@ namespace EvilAliensWeb.Compat.Net
             _js?.InvokeVoid("eaRtc.closePrompt");
         }
 
-        // The published binary's fingerprint (deploy.yml stamps window.eaBuildHash;
+        // The published binary's fingerprint (tools/deploy_web.py stamps window.eaBuildHash;
         // local builds read 'dev'). Compared in the hello handshake -- peers must run
         // the identical build.
         internal static string BuildHash()

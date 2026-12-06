@@ -127,7 +127,7 @@ switching and clamp columns read 1.2–1.8× against that same 7.9×. Likewise "
 same reason: on the live rig `?aireact` 80/420/2000ms moves OwnLevel's `turn` **88 / 229 / 944
 deg/s** and its contacts **0 / 0 / 13**. Use this bench to ask how the router behaves; use
 `eaAiBench` (headlessly via `tools/headless`) to ask what the heading does. See
-`web/EvilAliensWeb/CLAUDE.md` → the AI section.
+`web/EvilAliensWeb/docs/ai.md` → the AI section.
 
 `WallScanRows` and `WallCrossPenalty` were also swept during that investigation, but at the time
 they were `private const` with no `DebugFlags` override, so that sweep needed an edit-and-rebuild

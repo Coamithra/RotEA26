@@ -19,7 +19,7 @@ namespace AiWallNavBench;
 // Why it exists: card f4d1721f tuned the wall navigation against Level 3's grids with only the
 // in-browser ?aibench to measure by, so OwnLevel's grid (Walls(game, 2)) was never in that loop.
 // Card b4972696 asked why OwnLevel churns more, and answering it needed an instrument that could
-// A/B a grid without booting the game. See tools/CLAUDE.md.
+// A/B a grid without booting the game. See tools/docs/sims-and-lints.md.
 //
 // WHAT IT CANNOT DO -- read this before quoting a number from it:
 //   * It drives the WALL TERM ONLY. The live `turn deg/s` / `revs/s` in ?aibench are the heading

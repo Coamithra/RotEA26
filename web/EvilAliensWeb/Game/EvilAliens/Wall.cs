@@ -1613,7 +1613,7 @@ internal class Wall : AlienDrawableGameComponent
 	// spans SEVERAL cells and therefore has to wrap. It CANNOT be handed to the GPU as an
 	// out-of-range UV with a wrapping sampler: `.dds` textures are padded up to a mult-of-4 and the
 	// content keeps the top-left, so GPU wrap would wrap at the PADDED edge and run every shaft off
-	// into transparent pad (web CLAUDE.md's padded-vs-logical rule -- and the sheet is NPOT
+	// into transparent pad (web/EvilAliensWeb/docs/content-and-textures.md's padded-vs-logical rule -- and the sheet is NPOT
 	// besides, which no backend owes REPEAT on). So the wrap is walked HERE, and every UV emitted
 	// lands inside the logical sheet: cut the face at each integer crossing of `c` on top of the
 	// `bands` cuts, then map each strip through the one cell it lies in. Adjacent cells are the
